@@ -4,6 +4,7 @@ Source for the HandsFree Soccer Academy Training Hub (hub.handsfreesoccer.com) a
 
 - `hub/`: the live Hub. Node serverless functions in `api/`, static pages in `public/`. Settings are listed in `hub/.env.example`.
 - `tools/deploy.py`: uploads a folder to Vercel as a preview.
+- `website/`: fixes for handsfreesoccer.com, saved as a patch and not live yet.
 - `messages/`: approved message templates, without recipients.
 
 This repository is public. Never commit keys, `.env` files, or customer names, phone numbers, emails or exports.

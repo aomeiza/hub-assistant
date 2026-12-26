@@ -1,0 +1,315 @@
+From 79f5cb18021c267ba8403fbcba408e45324f69d3 Mon Sep 17 00:00:00 2001
+From: HandsFree <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 15:02:59 +0000
+Subject: [PATCH] Add robots, sitemap, llms.txt, business schema and /contact
+ redirect
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01QxgCd9qCJbNrfqcQmsZYFY
+---
+ public/llms.txt            | 25 +++++++++++
+ public/robots.txt          |  5 +++
+ public/sitemap.xml         |  6 +++
+ src/lib/business-schema.ts | 88 ++++++++++++++++++++++++++++++++++++++
+ src/routeTree.gen.ts       | 21 +++++++++
+ src/routes/__root.tsx      |  7 +++
+ src/routes/contact.tsx     |  8 ++++
+ 7 files changed, 160 insertions(+)
+ create mode 100644 public/llms.txt
+ create mode 100644 public/robots.txt
+ create mode 100644 public/sitemap.xml
+ create mode 100644 src/lib/business-schema.ts
+ create mode 100644 src/routes/contact.tsx
+
+diff --git a/public/llms.txt b/public/llms.txt
+new file mode 100644
+index 0000000..d1f1dee
+--- /dev/null
++++ b/public/llms.txt
+@@ -0,0 +1,25 @@
++# HandsFree Soccer Academy
++
++> Small-group (4–5 players) and 1-on-1 soccer training for kids ages 5–14 at an indoor turf facility in McKinney, Texas, with Coach Omeiza Akerele.
++
++- Address: 3342 FM 1827 Ste 3D, McKinney, TX 75071
++- Phone / text: (469) 288-2265
++- Email: handsfreesoccer@gmail.com
++- Group sessions: Tuesday, Thursday, Friday and Saturday, 4–8 PM (1-hour sessions). Homeschool and 1-on-1 times are also available.
++- Areas served: McKinney, Allen, Melissa and Princeton, TX
++
++## Prices
++- Drop-in small-group session: $40
++- 4 sessions: $150
++- 8 sessions: $250
++- 1-on-1 training: $50 per session
++- Payment: card, Zelle or Venmo
++
++## Links
++- [Website](https://handsfreesoccer.com/)
++- [About the academy](https://handsfreesoccer.com/about)
++- [Contact and FAQ](https://handsfreesoccer.com/contact-us)
++- [Book a session](https://hub.handsfreesoccer.com/): no account needed
++- [Monthly schedule with open spots](https://hub.handsfreesoccer.com/schedule)
++- [Rent the indoor space](https://hub.handsfreesoccer.com/rent.html)
++- [Free weekly soccer tips](https://hub.handsfreesoccer.com/tips.html)
+diff --git a/public/robots.txt b/public/robots.txt
+new file mode 100644
+index 0000000..21c37e4
+--- /dev/null
++++ b/public/robots.txt
+@@ -0,0 +1,5 @@
++User-agent: *
++Disallow: /api/
++Disallow: /admin
++
++Sitemap: https://handsfreesoccer.com/sitemap.xml
+diff --git a/public/sitemap.xml b/public/sitemap.xml
+new file mode 100644
+index 0000000..491d1a4
+--- /dev/null
++++ b/public/sitemap.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
++  <url><loc>https://handsfreesoccer.com/</loc></url>
++  <url><loc>https://handsfreesoccer.com/about</loc></url>
++  <url><loc>https://handsfreesoccer.com/contact-us</loc></url>
++</urlset>
+diff --git a/src/lib/business-schema.ts b/src/lib/business-schema.ts
+new file mode 100644
+index 0000000..49bef57
+--- /dev/null
++++ b/src/lib/business-schema.ts
+@@ -0,0 +1,88 @@
++// Business details for search engines (schema.org). Keep in step with the Google Business Profile.
++export const BUSINESS_SCHEMA = {
++	"@context": "https://schema.org",
++	"@type": "SportsActivityLocation",
++	"@id": "https://handsfreesoccer.com/#business",
++	"name": "HandsFree Soccer Academy",
++	"url": "https://handsfreesoccer.com/",
++	"logo": "https://handsfreesoccer.com/brand/logo.png",
++	"image": "https://handsfreesoccer.com/brand/logo.png",
++	"description": "Small-group (4–5 players) and 1-on-1 soccer training for kids ages 5–14 at an indoor turf facility in McKinney, TX.",
++	"telephone": "+1-469-288-2265",
++	"email": "handsfreesoccer@gmail.com",
++	"priceRange": "$40–$250",
++	"paymentAccepted": "Credit Card, Zelle, Venmo",
++	"address": {
++		"@type": "PostalAddress",
++		"streetAddress": "3342 FM 1827 Ste 3D",
++		"addressLocality": "McKinney",
++		"addressRegion": "TX",
++		"postalCode": "75071",
++		"addressCountry": "US"
++	},
++	"hasMap": "https://www.google.com/maps/search/?api=1&query=HandsFree+Soccer+Academy&query_place_id=ChIJLVJxKZwNTIYRyvibLBoslsE",
++	"areaServed": [
++		{
++			"@type": "City",
++			"name": "McKinney, TX"
++		},
++		{
++			"@type": "City",
++			"name": "Allen, TX"
++		},
++		{
++			"@type": "City",
++			"name": "Melissa, TX"
++		},
++		{
++			"@type": "City",
++			"name": "Princeton, TX"
++		}
++	],
++	"openingHoursSpecification": {
++		"@type": "OpeningHoursSpecification",
++		"dayOfWeek": [
++			"Tuesday",
++			"Thursday",
++			"Friday",
++			"Saturday"
++		],
++		"opens": "16:00",
++		"closes": "20:00"
++	},
++	"makesOffer": [
++		{
++			"@type": "Offer",
++			"name": "Drop-in small-group session",
++			"price": "40",
++			"priceCurrency": "USD",
++			"url": "https://hub.handsfreesoccer.com/"
++		},
++		{
++			"@type": "Offer",
++			"name": "4-session package",
++			"price": "150",
++			"priceCurrency": "USD",
++			"url": "https://hub.handsfreesoccer.com/"
++		},
++		{
++			"@type": "Offer",
++			"name": "8-session package",
++			"price": "250",
++			"priceCurrency": "USD",
++			"url": "https://hub.handsfreesoccer.com/"
++		},
++		{
++			"@type": "Offer",
++			"name": "1-on-1 training session",
++			"price": "50",
++			"priceCurrency": "USD",
++			"url": "https://hub.handsfreesoccer.com/"
++		}
++	],
++	"potentialAction": {
++		"@type": "ReserveAction",
++		"target": "https://hub.handsfreesoccer.com/",
++		"name": "Book a training session"
++	}
++} as const;
+diff --git a/src/routeTree.gen.ts b/src/routeTree.gen.ts
+index f6c4c2d..661a798 100644
+--- a/src/routeTree.gen.ts
++++ b/src/routeTree.gen.ts
+@@ -10,6 +10,7 @@
+ 
+ import { Route as rootRouteImport } from './routes/__root'
+ import { Route as LayoutRouteRouteImport } from './routes/_layout/route'
++import { Route as ContactRouteImport } from './routes/contact'
+ import { Route as LayoutIndexRouteRouteImport } from './routes/_layout/index/route'
+ import { Route as LayoutAboutRouteRouteImport } from './routes/_layout/about/route'
+ import { Route as LayoutContactUsRouteRouteImport } from './routes/_layout/contact-us/route'
+@@ -36,6 +37,11 @@ const LayoutRouteRoute = LayoutRouteRouteImport.update({
+   id: '/_layout',
+   getParentRoute: () => rootRouteImport,
+ } as any)
++const ContactRoute = ContactRouteImport.update({
++  id: '/contact',
++  path: '/contact',
++  getParentRoute: () => rootRouteImport,
++} as any)
+ const LayoutIndexRouteRoute = LayoutIndexRouteRouteImport.update({
+   id: '/',
+   path: '',
+@@ -147,6 +153,7 @@ const ApiAdminStudentsIdAttendanceRoute =
+ 
+ export interface FileRoutesByFullPath {
+   '/': typeof LayoutIndexRouteRoute
++  '/contact': typeof ContactRoute
+   '/about': typeof LayoutAboutRouteRoute
+   '/contact-us': typeof LayoutContactUsRouteRoute
+   '/admin/login': typeof AdminLoginRoute
+@@ -170,6 +177,7 @@ export interface FileRoutesByFullPath {
+ }
+ export interface FileRoutesByTo {
+   '/': typeof LayoutIndexRouteRoute
++  '/contact': typeof ContactRoute
+   '/about': typeof LayoutAboutRouteRoute
+   '/contact-us': typeof LayoutContactUsRouteRoute
+   '/admin/login': typeof AdminLoginRoute
+@@ -194,6 +202,7 @@ export interface FileRoutesByTo {
+ export interface FileRoutesById {
+   __root__: typeof rootRouteImport
+   '/_layout': typeof LayoutRouteRouteWithChildren
++  '/contact': typeof ContactRoute
+   '/_layout/': typeof LayoutIndexRouteRoute
+   '/_layout/about': typeof LayoutAboutRouteRoute
+   '/_layout/contact-us': typeof LayoutContactUsRouteRoute
+@@ -220,6 +229,7 @@ export interface FileRouteTypes {
+   fileRoutesByFullPath: FileRoutesByFullPath
+   fullPaths:
+     | '/'
++    | '/contact'
+     | '/about'
+     | '/contact-us'
+     | '/admin/login'
+@@ -243,6 +253,7 @@ export interface FileRouteTypes {
+   fileRoutesByTo: FileRoutesByTo
+   to:
+     | '/'
++    | '/contact'
+     | '/about'
+     | '/contact-us'
+     | '/admin/login'
+@@ -266,6 +277,7 @@ export interface FileRouteTypes {
+   id:
+     | '__root__'
+     | '/_layout'
++    | '/contact'
+     | '/_layout/'
+     | '/_layout/about'
+     | '/_layout/contact-us'
+@@ -291,6 +303,7 @@ export interface FileRouteTypes {
+ }
+ export interface RootRouteChildren {
+   LayoutRouteRoute: typeof LayoutRouteRouteWithChildren
++  ContactRoute: typeof ContactRoute
+   AdminLoginRoute: typeof AdminLoginRoute
+   ApiBookingAvailabilityRoute: typeof ApiBookingAvailabilityRoute
+   ApiBookingsRoute: typeof ApiBookingsRoute
+@@ -319,6 +332,13 @@ declare module '@tanstack/react-router' {
+       preLoaderRoute: typeof LayoutRouteRouteImport
+       parentRoute: typeof rootRouteImport
+     }
++    '/contact': {
++      id: '/contact'
++      path: '/contact'
++      fullPath: '/contact'
++      preLoaderRoute: typeof ContactRouteImport
++      parentRoute: typeof rootRouteImport
++    }
+     '/_layout/': {
+       id: '/_layout/'
+       path: ''
+@@ -498,6 +518,7 @@ const ApiAdminStudentsRouteWithChildren =
+ 
+ const rootRouteChildren: RootRouteChildren = {
+   LayoutRouteRoute: LayoutRouteRouteWithChildren,
++  ContactRoute: ContactRoute,
+   AdminLoginRoute: AdminLoginRoute,
+   ApiBookingAvailabilityRoute: ApiBookingAvailabilityRoute,
+   ApiBookingsRoute: ApiBookingsRoute,
+diff --git a/src/routes/__root.tsx b/src/routes/__root.tsx
+index bf44539..7b2b3d5 100644
+--- a/src/routes/__root.tsx
++++ b/src/routes/__root.tsx
+@@ -11,6 +11,7 @@ import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
+ import appCss from "../styles.css?url";
+ import "lenis/dist/lenis.css"; // Prevents layout issues during scroll initializatio
+ import { Toaster } from "#/components/ui/sonner";
++import { BUSINESS_SCHEMA } from "#/lib/business-schema";
+ import { pageMeta, SITE_IMAGE_PATH } from "#/lib/site-meta";
+ 
+ interface MyRouterContext {
+@@ -62,6 +63,12 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
+ 				href: "/manifest.webmanifest",
+ 			},
+ 		],
++		scripts: [
++			{
++				type: "application/ld+json",
++				children: JSON.stringify(BUSINESS_SCHEMA),
++			},
++		],
+ 	}),
+ 	shellComponent: RootDocument,
+ });
+diff --git a/src/routes/contact.tsx b/src/routes/contact.tsx
+new file mode 100644
+index 0000000..db0c6ac
+--- /dev/null
++++ b/src/routes/contact.tsx
+@@ -0,0 +1,8 @@
++import { createFileRoute, redirect } from "@tanstack/react-router";
++
++// Old/guessed links to /contact go to the real contact page.
++export const Route = createFileRoute("/contact")({
++	beforeLoad: () => {
++		throw redirect({ to: "/contact-us", statusCode: 301 });
++	},
++});
+-- 
+2.43.0
+
