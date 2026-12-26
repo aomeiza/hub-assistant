@@ -1,0 +1,84 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron-reminders",
+      "schedule": "0 22 * * *"
+    },
+    {
+      "path": "/api/cron-owner",
+      "schedule": "0 14 * * *"
+    }
+  ],
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/camp",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/camp4",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/schedule",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:month(january|february|march|april|may|june|july|august|september|october|november|december)-schedule",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/offer/:code",
+      "destination": "/api/offer?i=:code"
+    },
+    {
+      "source": "/choose/:code",
+      "destination": "/api/choose?c=:code"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/review",
+      "destination": "https://search.google.com/local/writereview?placeid=ChIJLVJxKZwNTIYRyvibLBoslsE",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/offer/:code",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/camp4",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/checkin.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/choose/:code",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ]
+}

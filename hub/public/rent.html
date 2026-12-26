@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rent the Training Space — HandsFree Soccer Academy</title><link rel="icon" href="favicon.png">
+<meta name="description" content="Rent HandsFree Soccer Academy's indoor turf training space in McKinney, TX for team practice, coaching sessions, birthday parties and events.">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#a81414;--red2:#7e0e0e;--ink:#17171a;--mut:#6b6b73;--bg:#f6f4f1;--card:#fff;--line:#e6e2dc;--ok:#1f7a4a;--warn:#b7791f}
+*{box-sizing:border-box}body{margin:0;font-family:Satoshi,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+header{background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 20px}
+header img{height:40px;width:auto}header b{font-weight:900;letter-spacing:.3px}header small{display:block;color:#bbb;font-size:11px;font-weight:500}
+header a.back{margin-left:auto;white-space:nowrap;color:#ddd;text-decoration:none;font-size:14px}
+main{max-width:860px;margin:0 auto;padding:24px 18px 60px}h1{font-size:28px;margin:0 0 6px;line-height:1.2}h2{font-size:19px;margin:0 0 12px}.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.rate{border:1px solid var(--line);border-radius:12px;padding:14px}.rate b{display:block}.rate .p{font-size:22px;font-weight:900;color:var(--red)}.rate small{color:var(--mut)}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px;font-weight:500}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+.row{display:flex;gap:12px}.row>*{flex:1;min-width:0}@media(max-width:600px){.row{flex-direction:column;gap:0}}
+.btn{display:inline-block;background:var(--red);color:#fff;border:0;padding:12px 18px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}.btn:hover{background:var(--red2)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.terms{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfaf8;font-size:14px}.terms h3{font-size:14px;margin:12px 0 2px}.terms h3:first-child{margin-top:0}.terms p{margin:0;color:#333}
+.chk{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:14px}.chk input{width:auto;margin-top:4px}
+.amt{font-size:34px;font-weight:900}.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#fbf1de;color:var(--warn)}.pill.ok{background:#e5f3ea;color:var(--ok)}
+.ok-box{background:#e5f3ea;border:1px solid #c6e5d2;color:#14532d;border-radius:10px;padding:12px 14px;margin:12px 0}.err{color:var(--red);font-weight:700;margin-top:10px;min-height:1em}
+ul.dates{margin:6px 0 0;padding-left:18px}.alt{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;font-size:14px;color:#333}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:10px}footer a{color:var(--mut)}
+</style></head><body>
+<header><img src="logo.png" alt="HandsFree Soccer Academy logo"><div><b>HandsFree Soccer Academy</b><small>Indoor training space · McKinney, TX</small></div><a class="back" href="/">Training Hub</a></header>
+<main id="app"><p class="sub">Loading…</p></main>
+<footer>HandsFree Soccer Academy LLC · McKinney, TX · (469) 288-2265 · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a></footer>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n) => '$' + (Number(n) % 1 ? Number(n).toFixed(2) : Number(n));
+const q = new URLSearchParams(location.search), I = q.get('i'), T = q.get('t');
+async function api(method, body) {
+  const r = await fetch('/api/rental' + (method == 'GET' ? location.search.replace(/&?paid=1/, '') || '' : ''), method == 'GET' ? {} : { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j;
+}
+const termsHtml = (terms) => terms.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('');
+
+async function invoice() {
+  let v; try { v = await api('GET'); } catch (e) { $('#app').innerHTML = `<div class="card"><h1>Link not valid</h1><p class="sub">${esc(e.message)}. Please text (469) 288-2265 for a new link.</p></div>`; return; }
+  document.title = `Rental invoice — ${v.renter}`;
+  const paid = v.status == 'Paid' || q.get('paid');
+  $('#app').innerHTML = `<h1>Facility rental for ${esc(v.renter)}</h1><p class="sub">Invoice #${v.id}${v.contact ? ` · ${esc(v.contact)}` : ''}</p>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><b>${esc(v.desc)}</b>${v.dates.length ? `<ul class="dates">${v.dates.map((d) => `<li>${esc(d.d)}, ${esc(d.t)}${d.label ? ` · ${esc(d.label)}` : ''}</li>`).join('')}</ul>` : ''}</div><div style="text-align:right"><div class="amt">${fmt(v.amount)}</div><span class="pill ${paid ? 'ok' : ''}">${paid ? 'Paid' : v.status == 'Void' ? 'Cancelled' : 'Due before your rental'}</span></div></div>
+  ${paid ? `<div class="ok-box"><b>Payment received. Thank you.</b> A receipt is on its way by email. See you at the facility.</div>` : ''}</div>
+  ${v.status == 'Void' ? '' : `<div class="card"><h2>Step 1 · Rental agreement and terms of use</h2><div class="terms">${termsHtml(v.terms)}</div><p style="font-size:12px;color:var(--mut);margin:8px 0 0">Agreement version ${esc(v.version)} · HandsFree Soccer Academy LLC</p>
+    ${v.signed ? `<div class="ok-box">Signed by <b>${esc(v.signed.name)}</b>${v.signed.org ? ` for ${esc(v.signed.org)}` : ''} on ${new Date(v.signed.at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}${v.signed.onFile ? ' (agreement on file)' : ''}.</div>`
+      : `<div class="row"><div><label for="sn">Your full name (this is your electronic signature)</label><input id="sn" autocomplete="name"></div><div><label for="so">Club, team or organization (optional)</label><input id="so" value="${esc(v.renter)}"></div></div>
+      <label class="chk" style="margin-top:14px"><input type="checkbox" id="sa"> <span>I have read and agree to the HandsFree Soccer Academy rental agreement and terms of use above, for myself and on behalf of my group, including the assumption of risk and release.</span></label>
+      <button class="btn" style="margin-top:14px" onclick="sign()">Sign agreement</button>`}<div class="err" id="e1"></div></div>
+  ${paid ? '' : `<div class="card"><h2>Step 2 · Pay ${fmt(v.amount)}</h2><button class="btn" id="pay" ${v.signed ? '' : 'disabled'} onclick="pay()">Pay by card</button> ${v.signed ? '' : '<span style="font-size:13px;color:var(--mut);margin-left:8px">Sign the agreement first.</span>'}<div class="err" id="e2"></div>
+    <div class="alt"><b>Or pay with Zelle or Venmo</b><br>Zelle: ${esc(v.zelle)}<br>Venmo: @${esc(v.venmo)}<br>Please put “Rental #${v.id}” in the memo. We'll mark it paid once it arrives.${v.signed ? '' : ' Please sign the agreement above either way.'}</div></div>`}`}`;
+}
+async function sign() {
+  $('#e1').textContent = '';
+  try { await api('POST', { op: 'sign', i: I, t: T, name: $('#sn').value, org: $('#so').value, agree: $('#sa').checked }); await invoice(); }
+  catch (e) { $('#e1').textContent = e.message; }
+}
+async function pay() {
+  $('#e2').textContent = ''; $('#pay').disabled = true;
+  try { const r = await api('POST', { op: 'pay', i: I, t: T }); location.href = r.url; }
+  catch (e) { $('#e2').textContent = e.message; $('#pay').disabled = false; }
+}
+
+async function publicPage() {
+  let v = { rates: [], terms: [] }; try { v = await fetch('/api/rental?rates=1').then((r) => r.json()); } catch {}
+  $('#app').innerHTML = `<h1>Rent the training space</h1><p class="sub">An indoor turf space in McKinney, TX, about 1,300 sq ft of playing area. It's great for technical work, small-sided games (up to 4v4, about 10–12 players), private coaching, birthday parties and small events. One group uses the space at a time.</p>
+  <div class="card"><h2>Rates</h2><div class="rates">${(v.rates || []).map((r) => `<div class="rate"><b>${esc(r.name)}</b><div class="p">${fmt(r.amt)}<span style="font-size:14px;color:var(--mut);font-weight:500">${r.unit == 'flat' ? '' : ' / hour'}</span></div><small>${esc(r.note)}</small></div>`).join('')}</div>
+  <p style="font-size:13px;color:var(--mut);margin:12px 0 0">Recurring team and club rates are available. Parties and events may need a refundable damage deposit. Every rental needs a signed rental agreement and payment before it starts.</p></div>
+  <div class="card" id="reqc"><h2>Request a time</h2><p class="sub" style="margin-bottom:0">Tell us what you need. We'll reply by text or email with availability and a booking link.</p>
+  <div class="row"><div><label for="rn">Your name</label><input id="rn" autocomplete="name"></div><div><label for="rk">What's it for?</label><select id="rk"><option>Team or club practice</option><option>Coach / private training</option><option>Birthday party</option><option>Event or clinic</option><option>Other</option></select></div></div>
+  <div class="row"><div><label for="rp">Mobile</label><input id="rp" inputmode="tel" autocomplete="tel"></div><div><label for="re">Email</label><input id="re" type="email" autocomplete="email"></div></div>
+  <div class="row"><div><label for="rd">Preferred date</label><input id="rd" type="date"></div><div><label for="rs">Start time</label><input id="rs" type="time" step="1800"></div><div><label for="rh">Hours</label><select id="rh"><option>1</option><option>1.5</option><option>2</option><option>3</option><option>4</option><option>Full day</option><option>Weekly / recurring</option></select></div><div><label for="rg">People</label><input id="rg" inputmode="numeric" placeholder="12"></div></div>
+  <label for="ro">Anything else?</label><textarea id="ro" rows="3" placeholder="Age group, recurring days, party details…"></textarea>
+  <button class="btn" style="margin-top:14px" onclick="request()">Send request</button><div class="err" id="re2"></div></div>
+  <div class="card"><h2>Rental agreement and terms of use</h2><p class="sub">You'll review and sign this online before paying for your rental.</p><div class="terms">${termsHtml(v.terms || [])}</div></div>`;
+}
+async function request() {
+  $('#re2').textContent = '';
+  const b = { op: 'request', name: $('#rn').value, kind: $('#rk').value, phone: $('#rp').value, email: $('#re').value, date: $('#rd').value, start: $('#rs').value, hours: $('#rh').value, guests: $('#rg').value, note: $('#ro').value };
+  try { await api('POST', b); $('#reqc').innerHTML = `<h2>Request sent</h2><div class="ok-box">Thanks, ${esc(b.name)}. Coach Omeiza will reach out shortly with availability. For anything urgent, call or text (469) 288-2265.</div>`; }
+  catch (e) { $('#re2').textContent = e.message; }
+}
+I && T ? invoice() : publicPage();
+</script></body></html>

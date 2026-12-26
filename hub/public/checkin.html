@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monthly Parent Check-in — HandsFree Soccer Academy</title><meta name="robots" content="noindex"><link rel="icon" href="favicon.png">
+<meta name="description" content="A 1-minute monthly check-in for HandsFree Soccer Academy parents.">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#a81414;--red2:#7e0e0e;--ink:#17171a;--mut:#6b6b73;--bg:#f6f4f1;--card:#fff;--line:#e6e2dc;--ok:#1f7a4a;--warn:#b7791f}
+*{box-sizing:border-box}body{margin:0;font-family:Satoshi,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+header{background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 20px}
+header img{height:40px;width:auto}header b{font-weight:900;letter-spacing:.3px}header small{display:block;color:#bbb;font-size:11px;font-weight:500}
+header a.back{margin-left:auto;white-space:nowrap;color:#ddd;text-decoration:none;font-size:14px}
+main{max-width:860px;margin:0 auto;padding:24px 18px 60px}h1{font-size:28px;margin:0 0 6px;line-height:1.2}h2{font-size:19px;margin:0 0 12px}.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.rate{border:1px solid var(--line);border-radius:12px;padding:14px}.rate b{display:block}.rate .p{font-size:22px;font-weight:900;color:var(--red)}.rate small{color:var(--mut)}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px;font-weight:500}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+.row{display:flex;gap:12px}.row>*{flex:1;min-width:0}@media(max-width:600px){.row{flex-direction:column;gap:0}}
+.btn{display:inline-block;background:var(--red);color:#fff;border:0;padding:12px 18px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}.btn:hover{background:var(--red2)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.terms{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfaf8;font-size:14px}.terms h3{font-size:14px;margin:12px 0 2px}.terms h3:first-child{margin-top:0}.terms p{margin:0;color:#333}
+.chk{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:14px}.chk input{width:auto;margin-top:4px}
+.amt{font-size:34px;font-weight:900}.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#fbf1de;color:var(--warn)}.pill.ok{background:#e5f3ea;color:var(--ok)}
+.ok-box{background:#e5f3ea;border:1px solid #c6e5d2;color:#14532d;border-radius:10px;padding:12px 14px;margin:12px 0}.err{color:var(--red);font-weight:700;margin-top:10px;min-height:1em}
+ul.dates{margin:6px 0 0;padding-left:18px}.alt{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;font-size:14px;color:#333}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:10px}footer a{color:var(--mut)}
+
+.q{margin-top:6px}.q h3{font-size:16px;margin:0 0 2px}.q .hint{font-size:13px;color:var(--mut);margin:0 0 10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink);font-size:14px;margin:0;font-weight:500;background:#fff}
+.opt input{width:18px;height:18px;margin:0;accent-color:var(--red);flex:none}.opt:has(input:checked){border-color:var(--red);background:#fdf3f3}.opt:has(input:disabled){opacity:.45;cursor:not-allowed}
+.req{color:var(--red)}
+</style></head><body>
+<header><img src="logo.png" alt="HandsFree Soccer Academy logo"><div><b>HandsFree Soccer Academy</b><small>Monthly Parent Check-in</small></div><a class="back" href="/?v=progress">Parent portal</a></header>
+<main id="app"><p class="sub">Loading…</p></main>
+<footer>HandsFree Soccer Academy LLC · McKinney, TX · (469) 288-2265 · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a></footer>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const P = Object.fromEntries(new URLSearchParams(location.search)), qs = P.f ? `?f=${encodeURIComponent(P.f)}&t=${encodeURIComponent(P.t || '')}` : '';
+let D;
+const hint = (max, n) => (max == 1 ? 'Check one' : max >= n ? 'Check all that apply' : `Check up to ${max}`);
+function form() {
+  const names = D.kids.join(' & ') || 'your player';
+  $('#app').innerHTML = `<h1>${esc(D.label.split(' ')[0])} check-in</h1><p class="sub">Hi ${esc(D.parent.split(' ')[0])} — you see things at home we never get to see. One minute, all checkboxes, and it helps Coach Omeiza plan ${esc(names)}'s training.</p>
+  ${D.done ? '<div class="ok-box">You already sent this month\'s check-in. Sending again will update your answers.</div>' : ''}
+  <div class="card">${D.questions.map(([k, q, opts, max], i) => `<div class="q" style="${i ? 'margin-top:22px' : ''}"><h3>${i + 1}. ${esc(q.replace("your child's", names + "'s").replace('your child', names))} <span class="req">*</span></h3><p class="hint">${hint(max, opts.length)}</p>
+    <div class="opts" data-k="${k}" data-max="${max}">${opts.map((o) => `<label class="opt"><input type="checkbox" value="${esc(o)}" onchange="tick(this)"> <span>${esc(o)}</span></label>`).join('')}</div></div>`).join('')}
+    <label for="nt" style="margin-top:22px">Anything else Coach should know? (optional)</label><textarea id="nt" rows="3" maxlength="1000" placeholder="A win at school or in games, something they're nervous about, a question…"></textarea>
+    <button class="btn" style="margin-top:18px" id="go" onclick="send()">Send check-in</button><div class="err" id="e"></div></div>`;
+}
+function tick(el) {
+  const g = el.closest('.opts'), max = +g.dataset.max, boxes = [...g.querySelectorAll('input')];
+  if (max == 1 && el.checked) boxes.forEach((b) => b !== el && (b.checked = false));
+  if (max > 1 && max < boxes.length) { const n = boxes.filter((b) => b.checked).length; boxes.forEach((b) => (b.disabled = !b.checked && n >= max)); }
+}
+async function send() {
+  const answers = {}; document.querySelectorAll('.opts').forEach((g) => (answers[g.dataset.k] = [...g.querySelectorAll('input:checked')].map((x) => x.value)));
+  const miss = D.questions.findIndex(([k]) => !answers[k].length);
+  if (miss >= 0) { $('#e').textContent = `Please answer question ${miss + 1}.`; return; }
+  $('#go').disabled = true; $('#e').textContent = '';
+  try {
+    const r = await fetch('/api/checkin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ f: P.f, t: P.t, answers, note: $('#nt').value }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Something went wrong');
+    $('#app').innerHTML = `<div class="card" style="text-align:center;padding:36px 20px"><h1>Thank you</h1><p class="sub" style="margin:8px 0 18px">Coach Omeiza reads every check-in. If something needs attention, you'll hear from us this week.</p><a class="btn" href="/?v=progress">See your player's progress</a></div>`;
+    scrollTo(0, 0);
+  } catch (e) { $('#e').textContent = e.message; $('#go').disabled = false; }
+}
+fetch('/api/checkin' + qs).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); D = j; form(); })
+  .catch((e) => ($('#app').innerHTML = `<div class="card"><h2>Check-in link not valid</h2><p class="sub" style="margin:0 0 14px">${esc(e.message)}</p><a class="btn" href="/?v=progress">Log in to the parent portal</a></div>`));
+</script></body></html>

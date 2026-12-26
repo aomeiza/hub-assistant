@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.vercel/
+.output/
+dist/
+__pycache__/
+# deploy payloads
+body.json
+body-prod.json
+# keys and customer data never belong in this public repo
+*key*.txt
+data/
+# diagnostic with a hard-coded key
+hub/api/a2p-check.js

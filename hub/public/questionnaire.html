@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Player & Parent Questionnaire — HandsFree Soccer Academy</title><link rel="icon" href="favicon.png">
+<meta name="description" content="Tell HandsFree Soccer Academy about your player so Coach Omeiza can plan the right training: level, goals, skills, format and budget.">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#a81414;--red2:#7e0e0e;--ink:#17171a;--mut:#6b6b73;--bg:#f6f4f1;--card:#fff;--line:#e6e2dc;--ok:#1f7a4a;--warn:#b7791f}
+*{box-sizing:border-box}body{margin:0;font-family:Satoshi,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+header{background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 20px}
+header img{height:40px;width:auto}header b{font-weight:900;letter-spacing:.3px}header small{display:block;color:#bbb;font-size:11px;font-weight:500}
+header a.back{margin-left:auto;white-space:nowrap;color:#ddd;text-decoration:none;font-size:14px}
+main{max-width:860px;margin:0 auto;padding:24px 18px 60px}h1{font-size:28px;margin:0 0 6px;line-height:1.2}h2{font-size:19px;margin:0 0 12px}.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.rate{border:1px solid var(--line);border-radius:12px;padding:14px}.rate b{display:block}.rate .p{font-size:22px;font-weight:900;color:var(--red)}.rate small{color:var(--mut)}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px;font-weight:500}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+.row{display:flex;gap:12px}.row>*{flex:1;min-width:0}@media(max-width:600px){.row{flex-direction:column;gap:0}}
+.btn{display:inline-block;background:var(--red);color:#fff;border:0;padding:12px 18px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}.btn:hover{background:var(--red2)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.terms{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfaf8;font-size:14px}.terms h3{font-size:14px;margin:12px 0 2px}.terms h3:first-child{margin-top:0}.terms p{margin:0;color:#333}
+.chk{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:14px}.chk input{width:auto;margin-top:4px}
+.amt{font-size:34px;font-weight:900}.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#fbf1de;color:var(--warn)}.pill.ok{background:#e5f3ea;color:var(--ok)}
+.ok-box{background:#e5f3ea;border:1px solid #c6e5d2;color:#14532d;border-radius:10px;padding:12px 14px;margin:12px 0}.err{color:var(--red);font-weight:700;margin-top:10px;min-height:1em}
+ul.dates{margin:6px 0 0;padding-left:18px}.alt{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;font-size:14px;color:#333}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:10px}footer a{color:var(--mut)}
+
+.q{margin-top:6px}.q h3{font-size:16px;margin:0 0 2px}.q .hint{font-size:13px;color:var(--mut);margin:0 0 10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink);font-size:14px;margin:0;font-weight:500;background:#fff}
+.opt input{width:18px;height:18px;margin:0;accent-color:var(--red);flex:none}.opt:has(input:checked){border-color:var(--red);background:#fdf3f3}.opt:has(input:disabled){opacity:.45;cursor:not-allowed}
+.req{color:var(--red)}
+</style></head><body>
+<header><img src="logo.png" alt="HandsFree Soccer Academy logo"><div><b>HandsFree Soccer Academy</b><small>Player & Parent Questionnaire</small></div><a class="back" href="/">Training Hub</a></header>
+<main id="app"><p class="sub">Loading…</p></main>
+<footer>HandsFree Soccer Academy LLC · McKinney, TX · (469) 288-2265 · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a></footer>
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let Q = [], ME = null;
+const hint = (max, n) => (max == 1 ? 'Check one' : max >= n ? 'Check all that apply' : `Check up to ${max}`);
+function form() {
+  const k0 = ME?.kids?.[0];
+  $('#app').innerHTML = `<h1>Player & Parent Questionnaire</h1><p class="sub">Help Coach Omeiza plan the right training for your player. It takes about 2 minutes.</p>
+  <div class="card"><h2>About your player</h2>
+    ${ME?.kids?.length > 1 ? `<label for="pk">Which player?</label><select id="pk" onchange="pickKid()">${ME.kids.map((k, i) => `<option value="${i}">${esc(k.name)}</option>`).join('')}<option value="-1">Someone else</option></select>` : ''}
+    <div class="row"><div><label for="pn">Player name <span class="req">*</span></label><input id="pn" value="${esc(k0?.name)}" placeholder="Example: Max"></div><div style="max-width:140px"><label for="pa">Age <span class="req">*</span></label><input id="pa" type="number" min="3" max="18" inputmode="numeric" value="${esc(k0?.age)}" placeholder="9"></div></div>
+    <label for="pp">Parent name <span class="req">*</span></label><input id="pp" autocomplete="name" value="${esc(ME?.parent)}">
+    <div class="row"><div><label for="ph">Phone</label><input id="ph" type="tel" autocomplete="tel" value="${esc(ME?.phone)}" placeholder="(469) 555-0123"></div><div><label for="em">Email</label><input id="em" type="email" autocomplete="email" value="${esc(ME?.email)}"></div></div>
+    <p style="font-size:12px;color:var(--mut);margin:6px 0 0">Phone or email is required so we can follow up.</p></div>
+  <div class="card">${Q.map(([k, q, opts, max, other], i) => `<div class="q" style="${i ? 'margin-top:22px' : ''}"><h3>${i + 1}. ${esc(q)} <span class="req">*</span></h3><p class="hint">${hint(max, opts.length)}</p>
+    <div class="opts" data-k="${k}" data-max="${max}">${opts.map((o) => `<label class="opt"><input type="checkbox" value="${esc(o)}" onchange="tick(this)"> <span>${esc(o)}</span></label>`).join('')}</div>
+    ${other ? `<label for="ot">Something else (optional)</label><input id="ot" maxlength="500" placeholder="Tell us in your own words">` : ''}</div>`).join('')}
+    <button class="btn" style="margin-top:22px" id="go" onclick="send()">Submit questionnaire</button><div class="err" id="e"></div></div>`;
+}
+function pickKid() { const k = ME.kids[$('#pk').value]; $('#pn').value = k?.name || ''; $('#pa').value = k?.age || ''; }
+function tick(el) {
+  const g = el.closest('.opts'), max = +g.dataset.max, boxes = [...g.querySelectorAll('input')];
+  if (max == 1 && el.checked) boxes.forEach((b) => b !== el && (b.checked = false));
+  if (max > 1 && max < boxes.length) { const n = boxes.filter((b) => b.checked).length; boxes.forEach((b) => (b.disabled = !b.checked && n >= max)); }
+}
+async function send() {
+  $('#e').textContent = '';
+  const answers = {}; $$('.opts').forEach((g) => (answers[g.dataset.k] = [...g.querySelectorAll('input:checked')].map((b) => b.value)));
+  const body = { player: $('#pn').value, age: $('#pa').value, parent: $('#pp').value, phone: $('#ph').value, email: $('#em').value, answers, other: $('#ot')?.value || '' };
+  $('#go').disabled = true;
+  try {
+    const r = await fetch('/api/questionnaire', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Something went wrong');
+    scrollTo(0, 0);
+    $('#app').innerHTML = `<div class="card"><h1>Thank you</h1><div class="ok-box">Coach Omeiza has your answers for <b>${esc(body.player)}</b> and will use them to plan training.</div><p class="sub">Ready to get started? Book a session or pick a package on the Training Hub.</p><a class="btn" href="/">Book training</a> <button class="btn g" onclick="form()">Fill one out for another player</button></div>`;
+  } catch (e) { $('#e').textContent = e.message; $('#go').disabled = false; }
+}
+fetch('/api/questionnaire').then((r) => r.json()).then((j) => { Q = j.questions || []; ME = j.me; form(); }).catch(() => ($('#app').innerHTML = '<p class="sub">Could not load the questionnaire. Please refresh.</p>'));
+</script></body></html>

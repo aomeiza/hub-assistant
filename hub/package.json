@@ -1,0 +1,13 @@
+{
+  "name": "handsfree-training-hub",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
+    "nodemailer": "^6.10.1",
+    "stripe": "^17.5.0"
+  }
+}
